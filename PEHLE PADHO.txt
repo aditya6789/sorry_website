@@ -1,0 +1,22 @@
+Shweta ke liye Sorry Website 💌
+
+KHOLNA: index.html pe double-click karo (Chrome/Safari mein khulegi).
+Pehli screen pe "Kholo" dabate hi gaana shuru ho jayega.
+Phone jaisa dekhna ho to browser window patli kar lo.
+
+BADALNA: index.html ko kisi text editor (VS Code / TextEdit) mein kholo.
+Upar "YAHAN APNI BAATEIN BADLO" wala CONFIG hai — wahan:
+  - boatNote   : naav wala note
+  - photoCount : kitni photos hain
+  - cloudLines : baadal phodne pe aane wali lines
+  - reasons    : "why I love you" parchiyan
+  - letter     : sorry letter
+  - coupons    : maafi coupons
+  - bouquetNote: bouquet ke card ka message
+  - from       : tumhara naam/sign-off
+
+PHOTOS: photos/ folder mein 1.jpg, 2.jpg ... (bina title ke dikhengi)
+GAANA : website mein apni soft music-box dhun pehle se hai.
+        Apna gaana chahiye to music/ folder mein song.mp3 daalo, phir wahi bajega.
+
+Kisi step pe seedha jaana ho (testing ke liye): index.html?step=4 jaisa URL use karo (0 se 9 tak).

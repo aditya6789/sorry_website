@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shweta ke liye 💌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#4a2a3a; --rose:#e27fa0; --rose-d:#b84a70; --cream:#fff8f1;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:'Nunito',system-ui,sans-serif;color:var(--ink);overflow:hidden;
+    background:#d8d3e6;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+  }
+  .sky{position:fixed;inset:0;transition:opacity 1.4s ease}
+  #skyGloom{background:linear-gradient(180deg,#b9b4cf 0%,#d6cde0 55%,#ead7e2 100%)}
+  #skyHappy{background:linear-gradient(180deg,#ffd3e3 0%,#ffe8ef 50%,#fff2dc 100%);opacity:0}
+  #rain{position:fixed;inset:0;pointer-events:none;z-index:1}
+
+  /* background clouds */
+  .bgcloud{position:fixed;z-index:1;height:46px;border-radius:46px;background:#f1eef6;opacity:.85;transition:background 1.4s;animation:drift linear infinite}
+  .bgcloud::before,.bgcloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+  .bgcloud::before{width:58%;height:150%;left:14%;bottom:30%}
+  .bgcloud::after{width:40%;height:120%;right:12%;bottom:35%}
+  body.bright .bgcloud{background:#fff}
+  @keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+
+  #rainbow{position:fixed;z-index:1;left:50%;top:8vh;width:min(560px,130vw);transform:translateX(-50%) scale(.9);opacity:0;transition:opacity 2s, transform 2s;pointer-events:none}
+  #rainbow.show{opacity:.85;transform:translateX(-50%) scale(1)}
+
+  #app{position:relative;z-index:2;max-width:460px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column}
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 0}
+  .progress{display:flex;gap:5px;background:rgba(255,255,255,.75);padding:6px 10px;border-radius:20px;box-shadow:0 4px 14px rgba(90,50,80,.12)}
+  .progress span{font-size:13px;line-height:1;transition:all .4s;opacity:.35;filter:grayscale(1)}
+  .progress span.cur{opacity:1;filter:none;transform:scale(1.2)}
+  .progress span.done{opacity:1;filter:none}
+  .iconbtn{width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.8);box-shadow:0 4px 14px rgba(90,50,80,.15);font-size:18px;cursor:pointer}
+  .iconbtn.on{animation:spin 4s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .stage{flex:1;position:relative;min-height:0}
+  .scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:8px 22px 26px;text-align:center;
+    opacity:0;pointer-events:none;transform:translateY(18px);transition:opacity .7s ease, transform .7s ease;visibility:hidden}
+  .scene.active{opacity:1;pointer-events:auto;transform:none;visibility:visible}
+  .eyebrow{font-family:'Fredoka','Trebuchet MS','Segoe UI',system-ui,sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--rose-d);background:#fff;padding:5px 12px;border-radius:12px;margin-top:6px;box-shadow:0 2px 8px rgba(184,74,112,.12)}
+  h1{font-family:'Fredoka','Trebuchet MS','Segoe UI',system-ui,sans-serif;font-weight:600;font-size:clamp(25px,7.4vw,33px);line-height:1.15;margin:10px 0 4px}
+  .sub{font-size:14px;opacity:.75;margin:0 0 4px;font-weight:600}
+  .play{flex:1;width:100%;position:relative;display:flex;align-items:center;justify-content:center;min-height:0}
+  .hint{font-size:13.5px;color:var(--rose-d);font-weight:800;min-height:20px;margin:6px 0 12px;transition:opacity .3s}
+  .btn{font-family:'Fredoka','Trebuchet MS','Segoe UI',system-ui,sans-serif;font-size:17px;font-weight:500;border:none;color:#fff;background:linear-gradient(180deg,#ea87a7,#c9577e);
+    padding:14px 32px;border-radius:30px;box-shadow:0 6px 0 #a8406a,0 12px 22px rgba(184,74,112,.3);cursor:pointer;transition:transform .15s, opacity .4s, filter .4s;white-space:nowrap}
+  .btn:active{transform:translateY(3px);box-shadow:0 3px 0 #a8406a,0 6px 12px rgba(184,74,112,.3)}
+  .btn:disabled{filter:grayscale(.8);opacity:.4;cursor:default;transform:none}
+  .btn.ready{animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .hand{font-family:'Caveat','Bradley Hand','Segoe Print','Comic Sans MS',cursive;}
+
+  /* ---------- scene 0: window ---------- */
+  .window{position:relative;width:min(250px,66vw);aspect-ratio:3/3.7;border:12px solid #fff;border-radius:140px 140px 16px 16px;
+    box-shadow:0 14px 34px rgba(80,40,70,.22), inset 0 0 0 3px #ecc9d9;overflow:hidden;background:linear-gradient(180deg,#ffe9d6,#ffd7e2)}
+  .window .room{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center}
+  .window .room svg{width:88%;margin-bottom:-4px}
+  .window .lamp{position:absolute;top:18%;left:50%;width:120px;height:120px;transform:translateX(-50%);background:radial-gradient(circle,#fff6c9 0%,rgba(255,240,200,0) 70%)}
+  .window canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity 1s;cursor:grab}
+  .window .bar-v,.window .bar-h{position:absolute;background:#fff;pointer-events:none;box-shadow:0 0 0 1px #ecc9d9}
+  .window .bar-v{left:50%;top:0;bottom:0;width:8px;transform:translateX(-50%)}
+  .window .bar-h{top:46%;left:0;right:0;height:8px}
+  .sill{width:min(290px,76vw);height:16px;background:#fff;border-radius:6px;margin-top:-4px;box-shadow:0 8px 16px rgba(80,40,70,.15);position:relative;z-index:2}
+  .winwrap{display:flex;flex-direction:column;align-items:center}
+
+  /* ---------- scene 1: boat ---------- */
+  .pond{position:absolute;left:-22px;right:-22px;bottom:0;height:30%;overflow:hidden}
+  .pond svg.wave{position:absolute;left:0;width:200%;height:100%;animation:wave 6s linear infinite}
+  .pond svg.wave.w2{animation-duration:9s;opacity:.6;top:10px}
+  @keyframes wave{to{transform:translateX(-50%)}}
+  .boat{position:absolute;bottom:30%;left:50%;width:150px;transform:translateX(-50%);cursor:pointer;z-index:3;animation:sailIn 3.2s cubic-bezier(.2,.7,.3,1) both}
+  .boat svg{width:100%;animation:bob 2.6s ease-in-out infinite;transform-origin:50% 80%}
+  .boat.gone{animation:none;opacity:0;transform:translateX(-50%) scale(.4) translateY(-60px);transition:all .6s}
+  @keyframes sailIn{from{left:-30%}to{left:50%}}
+  @keyframes bob{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-6px)}}
+  .note{position:absolute;top:4%;left:50%;width:min(300px,82vw);background:#fffdf7;padding:22px 20px 18px;border-radius:6px;
+    box-shadow:0 14px 30px rgba(80,40,70,.18);transform:translateX(-50%) scale(.3) rotate(-8deg);opacity:0;transition:all .7s cubic-bezier(.3,1.4,.5,1);
+    background-image:repeating-linear-gradient(180deg,transparent 0 31px,#f3d6e1 31px 32px);z-index:4}
+  .note.show{transform:translateX(-50%) scale(1) rotate(-1.5deg);opacity:1}
+  .note p{font-family:'Caveat','Bradley Hand','Segoe Print','Comic Sans MS',cursive;font-size:24px;line-height:32px;margin:0;text-align:left}
+  .note::before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:20px;background:rgba(255,200,220,.85);transform:translateX(-50%) rotate(2deg)}
+
+  /* ---------- scene 2: polaroids ---------- */
+  .deck{position:relative;width:min(240px,64vw);aspect-ratio:.82}
+  .polaroid{position:absolute;inset:0;background:#fff;padding:12px 12px 54px;box-shadow:0 10px 26px rgba(80,40,70,.2);border-radius:3px;
+    transform:rotate(var(--r));transition:transform .6s cubic-bezier(.4,.1,.3,1), opacity .5s;cursor:pointer}
+  .polaroid .tape{position:absolute;top:-11px;left:50%;width:84px;height:24px;background:rgba(255,205,222,.85);transform:translateX(-50%) rotate(-3deg)}
+  .polaroid:nth-child(even) .tape{background:rgba(214,205,255,.85);transform:translateX(-50%) rotate(4deg)}
+  .photo{width:100%;height:100%;background:linear-gradient(135deg,#ffdbe7,#e6ddff);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:56px;overflow:hidden;position:relative}
+  .photo small{font-size:11px;font-weight:700;opacity:.5;margin-top:6px}
+  .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .cap{position:absolute;bottom:6px;left:6px;right:6px;font-family:'Caveat','Bradley Hand','Segoe Print','Comic Sans MS',cursive;font-size:22px;line-height:1.05}
+  .cap small{display:block;font-size:15px;opacity:.6}
+  .polaroid.gone{transform:translate(-150%,-30px) rotate(-28deg);opacity:0;pointer-events:none}
+  .polaroid.final .photo{font-size:44px}
+
+  /* ---------- scene 3: angry clouds ---------- */
+  .field{position:relative;width:100%;height:100%;max-height:380px}
+  .dcloud{position:absolute;width:112px;cursor:pointer;transition:transform .35s, opacity .35s;animation:hover 3.6s ease-in-out infinite}
+  .dcloud svg{width:100%;display:block}
+  .dcloud.pop{transform:scale(1.5);opacity:0;pointer-events:none}
+  @keyframes hover{0%,100%{translate:0 0}50%{translate:0 -8px}}
+  .floatmsg{position:absolute;font-family:'Caveat','Bradley Hand','Segoe Print','Comic Sans MS',cursive;font-size:24px;font-weight:700;color:var(--rose-d);white-space:nowrap;pointer-events:none;
+    transform:translate(-50%,0);animation:rise 2.2s ease-out forwards;text-shadow:0 2px 0 #fff}
+  @keyframes rise{0%{opacity:0;transform:translate(-50%,10px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-70px)}}
+  .sun{position:absolute;left:50%;top:50%;width:130px;transform:translate(-50%,-50%) scale(0);transition:transform 1s cubic-bezier(.3,1.5,.5,1)}
+  .sun.show{transform:translate(-50%,-50%) scale(1)}
+  .sun svg{width:100%;animation:spin 18s linear infinite}
+
+  /* ---------- scene 4: heart puzzle ---------- */
+  .puzzle{position:relative;width:280px;height:318px;transform-origin:center}
+  .target{position:absolute;left:60px;top:30px;width:160px;height:144px}
+  .piece{position:absolute;left:60px;top:30px;width:160px;height:144px;pointer-events:none;touch-action:none;transition:transform .25s}
+  .piece.drag{transition:none}
+  .piece svg path{pointer-events:visiblePainted;cursor:grab}
+  .piece svg{overflow:visible;filter:drop-shadow(0 6px 8px rgba(160,40,80,.25))}
+  .whole{position:absolute;left:60px;top:30px;width:160px;height:144px;opacity:0;transform:scale(.8);transition:all .6s}
+  .whole.show{opacity:1;transform:scale(1)}
+  .whole.show svg{animation:beat 1.1s ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(.98)}45%{transform:scale(1.08)}}
+
+  /* ---------- scene 5: jar ---------- */
+  .jarbox{position:relative;width:220px;height:100%;max-height:360px;display:flex;align-items:flex-end;justify-content:center}
+  .jar{width:180px;cursor:pointer;transition:transform .2s}
+  .jar:active{transform:scale(.95) rotate(-3deg)}
+  .jar.shake{animation:shake .5s}
+  @keyframes shake{25%{transform:rotate(-7deg)}50%{transform:rotate(6deg)}75%{transform:rotate(-3deg)}}
+  .chit{position:absolute;bottom:58%;left:50%;width:min(270px,76vw);background:#fffdf3;padding:16px 16px 14px;border-radius:6px;box-shadow:0 12px 26px rgba(80,40,70,.2);
+    transform:translate(-50%,80px) scale(.2) rotate(10deg);opacity:0;transition:all .7s cubic-bezier(.3,1.5,.5,1);z-index:5}
+  .chit.show{transform:translate(-50%,0) scale(1) rotate(-2deg);opacity:1}
+  .chit b{display:block;font-family:'Fredoka','Trebuchet MS','Segoe UI',system-ui,sans-serif;font-size:12px;letter-spacing:.12em;color:var(--rose-d);text-transform:uppercase;margin-bottom:4px}
+  .chit p{margin:0;font-family:'Caveat','Bradley Hand','Segoe Print','Comic Sans MS',cursive;font-size:25px;line-height:1.1}
+
+  /* ---------- scene 6: letter ---------- */
+  .env{position:relative;width:260px;height:172px;cursor:pointer;perspective:800px;transition:transform .8s, opacity .8s}
+  .env .back{position:absolute;inset:0;background:#f4a9c0;border-radius:8px;box-shadow:0 14px 30px rgba(80,40,70,.22)}
+  .env .front{position:absolute;inset:0;border-radius:8px;background:
+      linear-gradient(to top right,#f8bfd0 50%,transparent 50.5%) left bottom/50% 100% no-repeat,
+      linear-gradient(to top left,#f8bfd0 50%,transparent 50.5%) right bottom/50% 100% no-repeat;z-index:3}
+  .env .flap{position:absolute;left:0;right:0;top:0;height:62%;background:#ee9bb4;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s;z-index:4;border-radius:8px 8px 0 0}
+  .env .seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;font-size:34px;transition:opacity .4s}
+  .env.open .flap{transform:rotateX(180deg);z-index:1}
+  .env.open .seal{opacity:0}
+  .env.away{transform:translateY(60px) scale(.8);opacity:0;pointer-events:none}
+  .env .to{position:absolute;left:0;right:0;bottom:16px;z-index:5;font-family:'Caveat','Bradley Hand','Segoe Print','Comic Sans MS',cursive;font-size:24px;color:#8f3358}
+  .letter{position:absolute;inset:0 0 0 0;margin:auto;width:min(340px,88vw);height:100%;max-height:440px;background:#fffdf7;border-radius:6px;
+    box-shadow:0 14px 34px rgba(80,40,70,.2);padding:22px 20px;overflow-y:auto;text-align:left;opacity:0;transform:translateY(40px) scale(.9);
+    transition:all .8s cubic-bezier(.3,1.3,.5,1);pointer-events:none;
+    background-image:repeating-linear-gradient(180deg,transparent 0 29px,#f2d7e1 29px 30px);background-attachment:local;-webkit-user-select:text;user-select:text}
+  .letter.show{opacity:1;transform:none;pointer-events:auto}
+  .letter p{font-family:'Caveat','Bradley Hand','Segoe Print','Comic Sans MS',cursive;font-size:23px;line-height:30px;margin:0;white-space:pre-wrap}
+  .caret{display:inline-block;width:2px;height:22px;background:var(--rose-d);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  /* ---------- scene 7: coupons ---------- */
+  .coupons{display:flex;flex-direction:column;gap:12px;width:100%;max-width:330px}
+  .coupon{position:relative;height:84px;border-radius:14px;background:#fff;border:2px dashed #eaa6bd;display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left;overflow:hidden}
+  .coupon .ic{font-size:34px}
+  .coupon b{font-family:'Fredoka','Trebuchet MS','Segoe UI',system-ui,sans-serif;font-weight:600;font-size:17px;display:block}
+  .coupon span{font-size:12.5px;opacity:.7;font-weight:700}
+  .coupon canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .8s;cursor:grab}
+  .coupon::before,.coupon::after{content:"";position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:#efdbe6;transform:translateY(-50%);z-index:2}
+  .coupon::before{left:-11px}.coupon::after{right:-11px}
+
+  /* ---------- scene 8: final ---------- */
+  /* ---------- scene 8: bouquet ---------- */
+  .bqwrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .tray{display:flex;gap:8px;background:rgba(255,255,255,.7);padding:8px 12px;border-radius:30px;box-shadow:0 6px 18px rgba(90,50,80,.12);min-height:62px}
+  .tray button{width:46px;height:46px;border:none;background:none;padding:0;cursor:pointer;transition:transform .3s, opacity .3s;animation:wiggle 2.4s ease-in-out infinite}
+  .tray button:nth-child(2){animation-delay:-.5s}.tray button:nth-child(3){animation-delay:-1s}.tray button:nth-child(4){animation-delay:-1.5s}.tray button:nth-child(5){animation-delay:-2s}
+  .tray button.used{transform:scale(0);opacity:0;pointer-events:none;width:0;margin:0 -4px}
+  @keyframes wiggle{0%,100%{rotate:-6deg}50%{rotate:6deg}}
+  .bq{position:relative;width:260px;height:290px}
+  .bq .cone{position:absolute;left:30px;bottom:0;width:200px;z-index:3;filter:drop-shadow(0 10px 14px rgba(120,60,90,.2))}
+  .bq .slot{position:absolute;width:64px;height:170px;transform-origin:50% 100%;z-index:2}
+  .bq .slot svg{width:100%;height:100%;overflow:visible}
+  .bq .slot .head{transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
+  .bq .slot .stem{stroke-dasharray:140;stroke-dashoffset:140;transition:stroke-dashoffset .5s ease}
+  .bq .slot.in .stem{stroke-dashoffset:0}
+  .bq .slot .leaf{opacity:0;transition:opacity .4s .3s}
+  .bq .slot.in .leaf{opacity:1}
+  .tray.empty{opacity:0;transform:scale(.6);transition:all .5s}
+  .bq .slot.in .head{transform:scale(1);transition-delay:.35s}
+  .bq .bow{position:absolute;left:50%;bottom:52px;width:90px;transform:translateX(-50%) scale(0);z-index:4;transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
+  .bq.done .bow{transform:translateX(-50%) scale(1)}
+  .bqcard{position:absolute;right:-42px;bottom:-4px;width:122px;background:#fffdf5;border-radius:6px;padding:10px 12px;z-index:5;box-shadow:0 8px 18px rgba(80,40,70,.18);
+    font-family:'Caveat','Bradley Hand','Segoe Print','Comic Sans MS',cursive;font-size:17px;line-height:1.05;text-align:left;transform:rotate(8deg) scale(0);transition:transform .7s cubic-bezier(.3,1.6,.5,1) .4s}
+  .bqcard::before{content:"";position:absolute;left:-6px;top:12px;width:12px;height:12px;border-radius:50%;background:#e27fa0}
+  .bq.done .bqcard{transform:rotate(8deg) scale(1)}
+  .sparkle{position:absolute;pointer-events:none;font-size:18px;animation:spark 1s ease-out forwards;z-index:6}
+  @keyframes spark{from{opacity:1;transform:translate(0,0) scale(.5)}to{opacity:0;transform:translate(var(--x),var(--y)) scale(1.2)}}
+  .final-teddy{width:150px;transition:transform .5s}
+  .choices{position:relative;width:100%;height:150px}
+  .choices .btn{position:absolute;top:40px}
+  #yes{left:14%;transition:transform .3s, font-size .3s}
+  #no{right:14%;background:linear-gradient(180deg,#b9b2c9,#968ead);box-shadow:0 6px 0 #77708d,0 12px 22px rgba(80,70,110,.25);transition:left .35s cubic-bezier(.3,1.4,.5,1), top .35s cubic-bezier(.3,1.4,.5,1)}
+  .yay{display:none;flex-direction:column;align-items:center}
+  .yay.show{display:flex;animation:popin .8s cubic-bezier(.3,1.5,.5,1)}
+  @keyframes popin{from{transform:scale(.5);opacity:0}}
+  .yay h1{font-size:clamp(30px,9vw,40px);color:var(--rose-d)}
+  .yay p{font-family:'Caveat','Bradley Hand','Segoe Print','Comic Sans MS',cursive;font-size:26px;margin:4px 0}
+  .fallheart{position:fixed;top:-40px;z-index:1;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+
+  #intro{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;
+    background:linear-gradient(180deg,rgba(201,194,222,.92),rgba(236,214,226,.95));transition:opacity .9s ease, visibility .9s}
+  #intro.hide{opacity:0;visibility:hidden}
+  #intro .heart{font-size:64px;animation:beat 1.3s ease-in-out infinite}
+  #intro h2{font-family:'Fredoka','Trebuchet MS',system-ui,sans-serif;font-weight:600;font-size:28px;margin:0;color:var(--ink)}
+  #intro p{margin:0;font-weight:700;opacity:.7;font-size:14px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);background:#fff;color:var(--ink);padding:10px 18px;border-radius:20px;
+    font-weight:700;font-size:13.5px;box-shadow:0 8px 24px rgba(80,40,70,.2);opacity:0;transition:all .4s;z-index:20;max-width:88vw;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-height:640px){
+    h1{font-size:24px;margin:6px 0 2px}
+    .sub{font-size:13px}
+    .puzzle{transform:scale(.85)}
+    .window{width:min(210px,58vw)}
+  }
+</style>
+</head>
+<body>
+<div class="sky" id="skyGloom"></div>
+<div class="sky" id="skyHappy"></div>
+<svg id="rainbow" viewBox="0 0 400 210" aria-hidden="true">
+  <g fill="none" stroke-width="16" stroke-linecap="round">
+    <path d="M20 200 A180 180 0 0 1 380 200" stroke="#ffb3c7"/>
+    <path d="M36 200 A164 164 0 0 1 364 200" stroke="#ffd2a8"/>
+    <path d="M52 200 A148 148 0 0 1 348 200" stroke="#fff0a8"/>
+    <path d="M68 200 A132 132 0 0 1 332 200" stroke="#c4f0c2"/>
+    <path d="M84 200 A116 116 0 0 1 316 200" stroke="#b9dcff"/>
+    <path d="M100 200 A100 100 0 0 1 300 200" stroke="#d8c6ff"/>
+  </g>
+</svg>
+<canvas id="rain"></canvas>
+<div class="bgcloud" style="top:9vh;width:150px;animation-duration:70s;animation-delay:-20s"></div>
+<div class="bgcloud" style="top:22vh;width:110px;animation-duration:90s;animation-delay:-60s"></div>
+<div class="bgcloud" style="top:70vh;width:170px;animation-duration:110s;animation-delay:-35s;opacity:.6"></div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="progress" id="progress"></div>
+    <button class="iconbtn" id="musicBtn" aria-label="Music">🎵</button>
+  </div>
+
+  <div class="stage">
+
+    <!-- 0: window -->
+    <section class="scene" data-i="0">
+      <div class="eyebrow">Shweta ke liye 💌</div>
+      <h1>Khidki pe koi hai…</h1>
+      <p class="sub">bahar baarish ho rahi hai, aur koi bheeg raha hai</p>
+      <div class="play">
+        <div class="winwrap">
+          <div class="window">
+            <div class="room"><div class="lamp"></div><div id="teddy0"></div></div>
+            <canvas id="fog"></canvas>
+            <div class="bar-v"></div><div class="bar-h"></div>
+          </div>
+          <div class="sill"></div>
+        </div>
+      </div>
+      <div class="hint" id="hint0">☝️ Ungli se khidki ki bhaap saaf karo</div>
+      <button class="btn" disabled data-next>Andar aane do 🚪</button>
+    </section>
+
+    <!-- 1: boat -->
+    <section class="scene" data-i="1">
+      <div class="eyebrow">Pehle ye maanna hai</div>
+      <h1>Ek kaagaz ki naav aayi hai</h1>
+      <p class="sub">isme kuch likha hai… tumhare liye</p>
+      <div class="play">
+        <div class="note" id="note"><p></p></div>
+        <div class="boat" id="boat">
+          <svg viewBox="0 0 160 110">
+            <path d="M80 6 L80 70 L32 70 Z" fill="#fff" stroke="#e7b9cb" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M84 16 L84 70 L122 70 Z" fill="#fde4ec" stroke="#e7b9cb" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M10 72 L150 72 L124 102 L36 102 Z" fill="#fff" stroke="#e7b9cb" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M58 86 q4-6 8 0 q4-6 8 0 l-8 9z" fill="#e27fa0"/>
+          </svg>
+        </div>
+        <div class="pond">
+          <svg class="wave" viewBox="0 0 800 100" preserveAspectRatio="none"><path d="M0 30 Q50 10 100 30 T200 30 T300 30 T400 30 T500 30 T600 30 T700 30 T800 30 V100 H0Z" fill="#d6cfee"/></svg>
+          <svg class="wave w2" viewBox="0 0 800 100" preserveAspectRatio="none"><path d="M0 30 Q50 50 100 30 T200 30 T300 30 T400 30 T500 30 T600 30 T700 30 T800 30 V100 H0Z" fill="#c3b9e2"/></svg>
+        </div>
+      </div>
+      <div class="hint" id="hint1">⛵ Naav pe tap karo</div>
+      <button class="btn" disabled data-next>Aage padho</button>
+    </section>
+
+    <!-- 2: memories -->
+    <section class="scene" data-i="2">
+      <div class="eyebrow">Hamari kahani</div>
+      <h1>Yaad hai ye sab?</h1>
+      <p class="sub">photo pe tap karo, agli photo aayegi</p>
+      <div class="play"><div class="deck" id="deck"></div></div>
+      <div class="hint" id="hint2"></div>
+      <button class="btn" disabled data-next>Aage chalo</button>
+    </section>
+
+    <!-- 3: clouds -->
+    <section class="scene" data-i="3">
+      <div class="eyebrow">Gussa wale baadal</div>
+      <h1>Ye gussa phodo na 🥺</h1>
+      <p class="sub">har baadal pe tap karo</p>
+      <div class="play">
+        <div class="field" id="field">
+          <div class="sun" id="sun">
+            <svg viewBox="0 0 120 120"><g stroke="#ffc94d" stroke-width="6" stroke-linecap="round">
+              <line x1="60" y1="4" x2="60" y2="20"/><line x1="60" y1="100" x2="60" y2="116"/><line x1="4" y1="60" x2="20" y2="60"/><line x1="100" y1="60" x2="116" y2="60"/>
+              <line x1="20" y1="20" x2="31" y2="31"/><line x1="89" y1="89" x2="100" y2="100"/><line x1="20" y1="100" x2="31" y2="89"/><line x1="89" y1="31" x2="100" y2="20"/></g>
+              <circle cx="60" cy="60" r="30" fill="#ffd866"/><circle cx="50" cy="56" r="3.5" fill="#4a2a3a"/><circle cx="70" cy="56" r="3.5" fill="#4a2a3a"/>
+              <path d="M50 67 Q60 76 70 67" stroke="#4a2a3a" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <circle cx="44" cy="66" r="4" fill="#ff9fb8" opacity=".7"/><circle cx="76" cy="66" r="4" fill="#ff9fb8" opacity=".7"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="hint" id="hint3"></div>
+      <button class="btn" disabled data-next>Aasman saaf! Aage ☀️</button>
+    </section>
+
+    <!-- 4: heart -->
+    <section class="scene" data-i="4">
+      <div class="eyebrow">Ek chhoti si request</div>
+      <h1>Mera dil jod do?</h1>
+      <p class="sub">dono tukde khiska ke sahi jagah lagao</p>
+      <div class="play">
+        <div class="puzzle" id="puzzle">
+          <svg class="target" viewBox="0 0 100 90"><path d="M50 88 C20 66 2 48 2 28 C2 13 14 2 28 2 C38 2 46 8 50 16 C54 8 62 2 72 2 C86 2 98 13 98 28 C98 48 80 66 50 88Z" fill="rgba(255,255,255,.5)" stroke="#e7a3bb" stroke-width="1.6" stroke-dasharray="4 4"/></svg>
+          <div class="whole" id="whole"><svg viewBox="0 0 100 90"><path d="M50 88 C20 66 2 48 2 28 C2 13 14 2 28 2 C38 2 46 8 50 16 C54 8 62 2 72 2 C86 2 98 13 98 28 C98 48 80 66 50 88Z" fill="#e8577f"/><path d="M24 22 Q30 14 38 16" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/></svg></div>
+        </div>
+      </div>
+      <div class="hint" id="hint4">💔 Tukdon ko drag karo</div>
+      <button class="btn" disabled data-next>Aage 💗</button>
+    </section>
+
+    <!-- 5: jar -->
+    <section class="scene" data-i="5">
+      <div class="eyebrow">Reasons ka jar</div>
+      <h1>Tum kyun itni special ho</h1>
+      <p class="sub">jar pe tap karo, ek parchi niklegi</p>
+      <div class="play">
+        <div class="jarbox">
+          <div class="chit" id="chit"><b></b><p></p></div>
+          <svg class="jar" id="jar" viewBox="0 0 180 210">
+            <rect x="48" y="8" width="84" height="26" rx="8" fill="#e27fa0"/>
+            <rect x="44" y="28" width="92" height="10" rx="5" fill="#c9577e"/>
+            <path d="M50 38 h80 q22 14 22 46 v90 q0 26 -26 26 h-72 q-26 0 -26 -26 v-90 q0 -32 22 -46z" fill="rgba(255,255,255,.55)" stroke="#fff" stroke-width="4"/>
+            <g>
+              <rect x="46" y="150" width="34" height="20" rx="3" fill="#ffd1df" transform="rotate(-12 63 160)"/>
+              <rect x="84" y="156" width="34" height="20" rx="3" fill="#fff0b8" transform="rotate(8 101 166)"/>
+              <rect x="112" y="140" width="34" height="20" rx="3" fill="#d9ccff" transform="rotate(-20 129 150)"/>
+              <rect x="60" y="124" width="34" height="20" rx="3" fill="#c9f0d4" transform="rotate(15 77 134)"/>
+              <rect x="96" y="112" width="34" height="20" rx="3" fill="#ffd1df" transform="rotate(-6 113 122)"/>
+              <rect x="44" y="98" width="34" height="20" rx="3" fill="#fff0b8" transform="rotate(-25 61 108)"/>
+              <text x="90" y="90" text-anchor="middle" font-size="26">💗</text>
+            </g>
+            <path d="M44 62 q-4 30 2 60" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"/>
+          </svg>
+        </div>
+      </div>
+      <div class="hint" id="hint5"></div>
+      <button class="btn" disabled data-next>Aage</button>
+    </section>
+
+    <!-- 6: letter -->
+    <section class="scene" data-i="6">
+      <div class="eyebrow">Dil ki baat</div>
+      <h1>Tumhare liye ek khat</h1>
+      <p class="sub">aaram se padhna 💌</p>
+      <div class="play">
+        <div class="env" id="env">
+          <div class="back"></div><div class="flap"></div><div class="front"></div>
+          <div class="seal">💗</div>
+          <div class="to">To: Shweta</div>
+        </div>
+        <div class="letter" id="letter"><p id="letterText"></p></div>
+      </div>
+      <div class="hint" id="hint6">💌 Lifafe pe tap karo</div>
+      <button class="btn" disabled data-next>Aage</button>
+    </section>
+
+    <!-- 7: coupons -->
+    <section class="scene" data-i="7">
+      <div class="eyebrow">Maafi ke coupons</div>
+      <h1>Kuch chhote gifts 🎟️</h1>
+      <p class="sub">teeno coupons scratch karo</p>
+      <div class="play"><div class="coupons" id="coupons"></div></div>
+      <div class="hint" id="hint7"></div>
+      <button class="btn" disabled data-next>Aage 🌸</button>
+    </section>
+
+    <!-- 8: bouquet -->
+    <section class="scene" data-i="8">
+      <div class="eyebrow">Tumhare liye phool</div>
+      <h1>Ek bouquet banao 💐</h1>
+      <p class="sub">upar ke phoolon pe tap karo, wo bouquet mein jayenge</p>
+      <div class="play">
+        <div class="bqwrap">
+          <div class="tray" id="tray"></div>
+          <div class="bq" id="bq">
+            <svg class="cone" viewBox="0 0 200 170">
+              <path d="M4 14 L196 14 L118 166 L82 166 Z" fill="#f6cfdc"/>
+              <path d="M4 14 L70 8 L100 166 L82 166 Z" fill="#fbe2ea"/>
+              <path d="M196 14 L132 8 L100 166 L118 166 Z" fill="#efbccd"/>
+              <path d="M4 14 Q50 26 100 14 Q150 26 196 14" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>
+              <text x="100" y="56" text-anchor="middle" font-size="17" fill="#c9577e" font-family="Caveat, cursive" font-weight="700" id="bqName">for Shweta</text>
+            </svg>
+            <svg class="bow" viewBox="0 0 90 60">
+              <path d="M45 30 C30 8 6 10 8 28 C10 44 32 40 45 30Z" fill="#e8577f"/>
+              <path d="M45 30 C60 8 84 10 82 28 C80 44 58 40 45 30Z" fill="#e8577f"/>
+              <path d="M42 32 L30 58 L38 56 L45 36Z M48 32 L60 58 L52 56 L45 36Z" fill="#c9416a"/>
+              <circle cx="45" cy="30" r="7" fill="#c9416a"/>
+            </svg>
+            <div class="bqcard" id="bqcard"></div>
+          </div>
+        </div>
+      </div>
+      <div class="hint" id="hint8"></div>
+      <button class="btn" disabled data-next>Last page 🥺</button>
+    </section>
+
+    <!-- 9: final -->
+    <section class="scene" data-i="9">
+      <div class="ask" id="ask" style="display:flex;flex-direction:column;align-items:center;flex:1;width:100%">
+        <div class="eyebrow">Last sawaal</div>
+        <h1>Toh… maaf karogi? 🥺</h1>
+        <p class="sub">sach sach batana</p>
+        <div class="play" style="flex-direction:column">
+          <div class="final-teddy" id="teddy8"></div>
+          <div class="choices" id="choices">
+            <button class="btn" id="yes">Haan 💗</button>
+            <button class="btn" id="no">Na</button>
+          </div>
+        </div>
+      </div>
+      <div class="yay" id="yay">
+        <div class="final-teddy" id="teddy9" style="width:170px"></div>
+        <h1>Yayyy! 💕</h1>
+        <p>Thank you jaan, I love you!</p>
+        <p style="font-size:21px;opacity:.75">Ab ek tight wala hug due hai 🤗</p>
+        <p style="font-size:20px;opacity:.6;margin-top:14px" id="signoff"></p>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<audio id="bgm" loop preload="auto" src="music/song.mp3"></audio>
+<div class="toast" id="toast"></div>
+<div id="intro">
+  <div class="heart">💌</div>
+  <h2 id="introTitle">Shweta, tumhare liye kuch hai…</h2>
+  <p>awaaz on rakhna 🔊</p>
+  <button class="btn ready" id="introBtn" style="margin-top:10px">Kholo 💗</button>
+</div>
+
+<script>
+/* =====================================================================
+   ✏️  YAHAN APNI BAATEIN BADLO  (sirf is CONFIG ko edit karna hai)
+   ===================================================================== */
+const CONFIG = {
+  name: "Shweta",
+  from: "— Tumhara pagal 🧸",
+
+  // Chapter 1: naav ke andar ka note
+  boatNote: "Shweta,\nmaine galti ki. Koi bahaana nahi, koi \"par tum bhi toh…\" nahi.\nBas ek seedha sa sorry. 🥺",
+
+  // Chapter 2: photos. "photos" folder mein 1.jpg, 2.jpg, 3.jpg ... naam se daalo
+  // Kitni photos hain, wo yahan likho:
+  photoCount: 5,
+
+  // Chapter 3: baadal phodne pe ye lines niklengi
+  cloudLines: ["Sorry 🥺", "Galti meri thi", "Tum sahi thi", "Ab dhyaan rakhunga", "Gussa thoda kam? 🙂", "I miss your smile"],
+
+  // Chapter 5: jar ke reasons
+  reasons: [
+    "Tumhari hasi, jo mera poora din theek kar deti hai",
+    "Tum meri har bakwaas dhyaan se sunti ho",
+    "Gusse mein bhi tum cute lagti ho (sach mein)",
+    "Tum mujhe better insaan banati ho",
+    "Tumhare saath sab kuch ghar jaisa lagta hai",
+    "Tum ho, bas yahi kaafi hai",
+    "Kyunki tum Shweta ho 💗",
+  ],
+
+  // Chapter 6: letter
+  letter:
+`Meri Shweta,
+
+Pata hai tum naraz ho, aur sach kahun to tumhara naraz hona banta hai. Maine jo kiya woh galat tha, aur mujhe tumhe hurt nahi karna chahiye tha.
+
+Tumhari smile meri favourite cheez hai, aur use maine hi chheen liya. Iska mujhe sabse zyada afsos hai.
+
+Main ye promise nahi karunga ki kabhi galti nahi karunga, par itna zaroor karunga ki har baar tumhe sunun, samjhun, aur tumhe kabhi akela feel na hone dun.
+
+I'm really sorry. Tum meri ho, aur main hamesha tumhara. ❤️`,
+
+  // Chapter 7: coupons
+  coupons: [
+    { icon: "🤗", title: "1 free tight hug",          note: "kabhi bhi, kahin bhi" },
+    { icon: "🍕", title: "Tumhari pasand ka khaana",  note: "bill meri taraf se" },
+    { icon: "🤐", title: "Ek din bina bahas ke",      note: "tum jo bologi wahi sahi 😄" },
+  ],
+
+  // Chapter 8: bouquet ke card pe
+  bouquetNote: "Ye phool kabhi nahi murjhayenge… bilkul mere pyaar ki tarah 💗",
+
+  // Chapter 9: "Na" button ke text
+  noTexts: ["Na", "Pakka? 🥺", "Ek baar aur soch lo", "Please na 🥺", "Itna gussa? 😢", "Button bhi bhaag gaya 😄", "Haan daba do na 💗"],
+};
+/* ===================================================================== */
+
+const $ = s => document.querySelector(s);
+const scenes = [...document.querySelectorAll('.scene')];
+const TOTAL = scenes.length;
+let cur = 0;
+
+/* ---------- teddy (original SVG) ---------- */
+function teddy(mood = 'sad', sign = '') {
+  const eyes = mood === 'happy'
+    ? `<path d="M56 66 Q62 58 68 66" stroke="#4a2a3a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M92 66 Q98 58 104 66" stroke="#4a2a3a" stroke-width="4" fill="none" stroke-linecap="round"/>`
+    : `<circle cx="62" cy="64" r="5" fill="#4a2a3a"/><circle cx="98" cy="64" r="5" fill="#4a2a3a"/><circle cx="64" cy="62" r="1.6" fill="#fff"/><circle cx="100" cy="62" r="1.6" fill="#fff"/>
+       <path d="M54 57 L68 51" stroke="#8a5a40" stroke-width="3" stroke-linecap="round"/><path d="M106 57 L92 51" stroke="#8a5a40" stroke-width="3" stroke-linecap="round"/>`;
+  const mouth = mood === 'happy'
+    ? `<path d="M70 90 Q80 102 90 90" stroke="#4a2a3a" stroke-width="3.5" fill="#e8577f" stroke-linecap="round"/>`
+    : `<path d="M72 96 Q80 89 88 96" stroke="#4a2a3a" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  const tear = mood === 'sad' ? `<path d="M58 72 q-4 8 0 11 q4 -3 0 -11z" fill="#9fd3ff"/>` : '';
+  const signSvg = sign ? `<rect x="26" y="112" width="108" height="46" rx="9" fill="#fff" stroke="#eaa6bd" stroke-width="3"/>
+       <text x="80" y="144" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="30" fill="#c9577e">${sign}</text>
+       <circle cx="30" cy="132" r="11" fill="#c8916a"/><circle cx="130" cy="132" r="11" fill="#c8916a"/>` : `<circle cx="44" cy="138" r="12" fill="#c8916a"/><circle cx="116" cy="138" r="12" fill="#c8916a"/>`;
+  return `<svg viewBox="0 0 160 175" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="80" cy="140" rx="46" ry="34" fill="#d4a07a"/><ellipse cx="80" cy="146" rx="28" ry="22" fill="#f2d3bd"/>
+    <circle cx="38" cy="34" r="20" fill="#c8916a"/><circle cx="38" cy="34" r="10" fill="#f2c9b0"/>
+    <circle cx="122" cy="34" r="20" fill="#c8916a"/><circle cx="122" cy="34" r="10" fill="#f2c9b0"/>
+    <circle cx="80" cy="70" r="48" fill="#d4a07a"/>
+    <ellipse cx="80" cy="88" rx="21" ry="16" fill="#f6dcc8"/><ellipse cx="80" cy="81" rx="7" ry="5" fill="#4a2a3a"/>
+    <circle cx="50" cy="84" r="7" fill="#f59bb5" opacity=".55"/><circle cx="110" cy="84" r="7" fill="#f59bb5" opacity=".55"/>
+    ${eyes}${mouth}${tear}${signSvg}</svg>`;
+}
+$('#teddy0').innerHTML = teddy('sad', 'Sorry');
+$('#teddy8').innerHTML = teddy('sad');
+$('#teddy9').innerHTML = teddy('happy', 'Love you');
+$('#signoff').textContent = CONFIG.from;
+document.querySelector('#env .to').textContent = 'To: ' + CONFIG.name;
+document.querySelector('[data-i="0"] .eyebrow').textContent = CONFIG.name + ' ke liye 💌';
+document.title = CONFIG.name + ' ke liye 💌';
+
+/* ---------- helpers ---------- */
+const toastEl = $('#toast');
+let toastT;
+function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 2600); }
+function unlock(i, hintText) {
+  const b = scenes[i].querySelector('[data-next]');
+  if (b) { b.disabled = false; b.classList.add('ready'); }
+  if (hintText !== undefined) $('#hint' + i).textContent = hintText;
+}
+
+/* ---------- progress + mood ---------- */
+const prog = $('#progress');
+for (let i = 0; i < TOTAL; i++) prog.appendChild(document.createElement('span'));
+function renderProgress() {
+  [...prog.children].forEach((s, i) => {
+    s.className = i < cur ? 'done' : i === cur ? 'cur' : '';
+    s.textContent = i < cur ? '💗' : '💧';
+  });
+}
+function setMood(p) { // p: 0 (gloomy) .. 1 (happy)
+  $('#skyHappy').style.opacity = p;
+  rainLevel = Math.max(0, 1 - p * 1.1);
+  document.body.classList.toggle('bright', p > .45);
+}
+
+/* ---------- rain ---------- */
+const rc = $('#rain'), rx = rc.getContext('2d');
+let drops = [], rainLevel = 1, RW, RH;
+function sizeRain() { RW = rc.width = innerWidth; RH = rc.height = innerHeight; }
+sizeRain(); addEventListener('resize', sizeRain);
+function rainLoop() {
+  rx.clearRect(0, 0, RW, RH);
+  const target = Math.round(130 * rainLevel);
+  while (drops.length < target) drops.push({ x: Math.random() * RW * 1.2, y: Math.random() * -RH, v: 7 + Math.random() * 5, l: 10 + Math.random() * 10 });
+  rx.strokeStyle = 'rgba(115,105,150,.32)'; rx.lineWidth = 1.3; rx.beginPath();
+  for (let i = drops.length - 1; i >= 0; i--) {
+    const d = drops[i];
+    rx.moveTo(d.x, d.y); rx.lineTo(d.x - 2, d.y + d.l);
+    d.y += d.v; d.x -= .6;
+    if (d.y > RH) { if (drops.length > target) drops.splice(i, 1); else { d.y = -20; d.x = Math.random() * RW * 1.2; } }
+  }
+  rx.stroke();
+  requestAnimationFrame(rainLoop);
+}
+rainLoop();
+
+/* ---------- navigation ---------- */
+const enterHooks = {};
+function go(n) {
+  scenes.forEach((s, i) => s.classList.toggle('active', i === n));
+  cur = n; renderProgress();
+  setMood(n / (TOTAL - 1) * .75);
+  if (enterHooks[n] && !enterHooks[n].done) { enterHooks[n].done = true; setTimeout(enterHooks[n], 60); }
+}
+document.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => { if (!b.disabled) go(cur + 1); }));
+
+/* ---------- generic scratch canvas ---------- */
+function makeScratch(cv, paint, { brush = 20, threshold = .5, hover = false, onDone }) {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.scale(dpr, dpr); paint(ctx, w, h);
+  let down = false, last = null, moves = 0, done = false;
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  function stroke(p) {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineCap = 'round'; ctx.lineWidth = brush * 2;
+    ctx.beginPath();
+    if (last) { ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); }
+    ctx.arc(p[0], p[1], brush, 0, Math.PI * 2); ctx.fill();
+    last = p;
+    if (++moves % 8 === 0) check();
+  }
+  function check() {
+    if (done) return;
+    const d = ctx.getImageData(0, 0, cv.width, cv.height).data;
+    let clear = 0, n = 0;
+    for (let i = 3; i < d.length; i += 4 * 24) { n++; if (d[i] < 100) clear++; }
+    if (clear / n > threshold) { done = true; cv.style.opacity = 0; cv.style.pointerEvents = 'none'; onDone && onDone(); }
+  }
+  cv.addEventListener('pointerdown', e => { down = true; last = null; cv.setPointerCapture(e.pointerId); stroke(pos(e)); });
+  cv.addEventListener('pointermove', e => { if (down || (hover && e.pointerType === 'mouse')) stroke(pos(e)); });
+  const up = () => { down = false; last = null; check(); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerleave', () => { if (!down) last = null; });
+}
+
+/* ---------- 0: fog window ---------- */
+enterHooks[0] = () => {
+  makeScratch($('#fog'), (c, w, h) => {
+    c.fillStyle = 'rgba(232,229,240,.96)'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 40; i++) { c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 3, 0, 7); c.fill(); }
+  }, { brush: 22, threshold: .42, hover: true, onDone: () => unlock(0, 'Aww… koi sorry bolne aaya hai 🥺') });
+};
+
+/* ---------- 1: boat ---------- */
+$('#note p').textContent = CONFIG.boatNote;
+$('#boat').addEventListener('click', () => {
+  $('#boat').classList.add('gone');
+  setTimeout(() => $('#note').classList.add('show'), 250);
+  unlock(1, 'Haan, ye maanta hoon 🙏');
+});
+
+/* ---------- 2: photos (bina title ke) ---------- */
+const deck = $('#deck');
+const N = Math.max(1, CONFIG.photoCount | 0);
+const ph_emoji = ['🌸', '💗', '✨', '🌷', '💕', '🌼', '💖', '🎀'];
+const cards = [];
+for (let i = 0; i < N; i++) {
+  const c = document.createElement('div');
+  c.className = 'polaroid';
+  c.style.setProperty('--r', ((i % 2 ? 1 : -1) * (2 + (i * 7) % 6)) + 'deg');
+  c.innerHTML = `<div class="tape"></div><div class="photo">${ph_emoji[i % ph_emoji.length]}</div>`;
+  const img = new Image(); const n = i + 1;
+  const tries = [`photos/${n}.jpg`, `photos/${n}.jpeg`, `photos/${n}.png`, `photos/${n}.JPG`, `photos/${n}.JPEG`, `photos/${n}.PNG`, `photos/${n}.webp`, `photos/${n}.heic`];
+  let t = 0; img.onerror = () => { t++; if (t < tries.length) img.src = tries[t]; };
+  img.onload = () => { const ph = c.querySelector('.photo'); ph.innerHTML = ''; ph.appendChild(img); };
+  img.src = tries[0];
+  deck.appendChild(c); cards.push(c);
+}
+let order = cards.slice(), seen = 1, busy = false;
+const stackZ = () => order.forEach((c, k) => c.style.zIndex = 100 - k);
+stackZ();
+$('#hint2').textContent = `📸 1 / ${N}`;
+if (N === 1) unlock(2, 'Kitni pyaari hai na ye photo 💗');
+deck.addEventListener('click', () => {
+  if (busy) return; busy = true;
+  const top = order[0];
+  top.classList.add('gone');
+  setTimeout(() => {
+    order.push(order.shift()); stackZ();
+    top.classList.remove('gone');
+    busy = false;
+  }, 520);
+  if (seen < N) {
+    seen++;
+    $('#hint2').textContent = `📸 ${seen} / ${N}`;
+    if (seen === N) unlock(2, 'Kitni pyaari yaadein hain na 💗');
+  }
+});
+
+/* ---------- 3: angry clouds ---------- */
+const spots = [[8, 6], [56, 2], [30, 30], [2, 52], [60, 50], [32, 72]];
+let popped = 0;
+const cloudSvg = `<svg viewBox="0 0 120 80"><path d="M30 74 h62 a24 24 0 0 0 4 -47 a30 30 0 0 0 -56 -6 a24 24 0 0 0 -10 53z" fill="#7a7390"/>
+  <path d="M44 38 l10 4 M78 38 l-10 4" stroke="#2e2638" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="51" cy="48" r="3.5" fill="#2e2638"/><circle cx="71" cy="48" r="3.5" fill="#2e2638"/>
+  <path d="M54 62 q7 -6 14 0" stroke="#2e2638" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+function cloudHint() { const left = spots.length - popped; $('#hint3').textContent = left ? `☁️ ${left} gussa wale baadal baaki hain` : ''; }
+cloudHint();
+spots.forEach(([x, y], i) => {
+  const d = document.createElement('div'); d.className = 'dcloud';
+  d.style.left = x + '%'; d.style.top = y + '%'; d.style.animationDelay = (-i * .7) + 's';
+  d.innerHTML = cloudSvg;
+  d.addEventListener('click', () => {
+    if (d.classList.contains('pop')) return;
+    d.classList.add('pop'); popped++;
+    const m = document.createElement('div'); m.className = 'floatmsg';
+    m.textContent = CONFIG.cloudLines[(popped - 1) % CONFIG.cloudLines.length];
+    m.style.left = `calc(${x}% + 56px)`; m.style.top = `calc(${y}% + 20px)`;
+    $('#field').appendChild(m); setTimeout(() => m.remove(), 2300);
+    setMood(Math.min(.75, 3 / 8 * .75 + popped * .06));
+    cloudHint();
+    if (popped === spots.length) { $('#sun').classList.add('show'); unlock(3, 'Dekho, dhoop nikal aayi ☀️'); }
+  });
+  $('#field').appendChild(d);
+});
+
+/* ---------- 4: heart puzzle ---------- */
+const HEART = 'M50 88 C20 66 2 48 2 28 C2 13 14 2 28 2 C38 2 46 8 50 16 C54 8 62 2 72 2 C86 2 98 13 98 28 C98 48 80 66 50 88Z';
+const halves = [
+  { poly: '0,0 52,0 46,18 56,34 44,50 55,66 48,90 0,90', dx: -52, dy: 140, rot: -16 },
+  { poly: '52,0 100,0 100,90 48,90 55,66 44,50 56,34 46,18', dx: 52, dy: 140, rot: 14 },
+];
+let snapped = 0;
+halves.forEach((hv, i) => {
+  const p = document.createElement('div'); p.className = 'piece';
+  p.innerHTML = `<svg viewBox="0 0 100 90"><defs><clipPath id="cp${i}"><polygon points="${hv.poly}"/></clipPath></defs>
+    <path d="${HEART}" fill="#e8577f" clip-path="url(#cp${i})"/></svg>`;
+  const place = () => p.style.transform = `translate(${hv.dx}px,${hv.dy}px) rotate(${hv.rot}deg)`;
+  place();
+  let start = null;
+  p.addEventListener('pointerdown', e => {
+    if (hv.done) return;
+    e.preventDefault(); p.setPointerCapture(e.pointerId); p.classList.add('drag');
+    const scale = $('#puzzle').getBoundingClientRect().width / 280;
+    start = { x: e.clientX, y: e.clientY, dx: hv.dx, dy: hv.dy, scale }; hv.rot = 0; place();
+  });
+  p.addEventListener('pointermove', e => {
+    if (!start) return;
+    hv.dx = start.dx + (e.clientX - start.x) / start.scale; hv.dy = start.dy + (e.clientY - start.y) / start.scale; place();
+  });
+  const end = () => {
+    if (!start) return; start = null; p.classList.remove('drag');
+    if (Math.hypot(hv.dx, hv.dy) < 34) {
+      hv.dx = 0; hv.dy = 0; hv.done = true; place(); snapped++;
+      if (snapped === 2) setTimeout(() => {
+        document.querySelectorAll('.piece').forEach(x => x.style.opacity = 0);
+        $('#whole').classList.add('show');
+        unlock(4, 'Jud gaya! Ab ye sirf tumhare liye dhadakta hai 💓');
+      }, 300);
+      else $('#hint4').textContent = 'Ek aur tukda… 💗';
+    }
+  };
+  p.addEventListener('pointerup', end); p.addEventListener('pointercancel', end);
+  $('#puzzle').appendChild(p);
+});
+
+/* ---------- 5: reasons jar ---------- */
+let rIdx = 0;
+const NEED = Math.min(3, CONFIG.reasons.length);
+$('#hint5').textContent = '🫙 Kam se kam 3 parchiyan nikaalo';
+$('#jar').addEventListener('click', () => {
+  const chit = $('#chit'), jar = $('#jar');
+  jar.classList.remove('shake'); void jar.offsetWidth; jar.classList.add('shake');
+  chit.classList.remove('show');
+  setTimeout(() => {
+    chit.querySelector('b').textContent = `Reason #${rIdx + 1}`;
+    chit.querySelector('p').textContent = CONFIG.reasons[rIdx % CONFIG.reasons.length];
+    chit.classList.add('show');
+    rIdx++;
+    if (rIdx === NEED) unlock(5, 'Aur bhi nikaal sakti ho… list kabhi khatam nahi hogi 💗');
+    else if (rIdx < NEED) $('#hint5').textContent = `🫙 ${NEED - rIdx} aur nikaalo`;
+  }, 280);
+});
+
+/* ---------- 6: letter ---------- */
+let typing = false, typedDone = false, typeT;
+const lt = $('#letterText');
+function finishLetter() { clearTimeout(typeT); lt.textContent = CONFIG.letter + '\n\n' + CONFIG.from; typedDone = true; unlock(6, 'Ye sab dil se likha hai 💗'); }
+$('#env').addEventListener('click', () => {
+  const env = $('#env'); if (env.classList.contains('open')) return;
+  env.classList.add('open'); $('#hint6').textContent = '';
+  setTimeout(() => { env.classList.add('away'); $('#letter').classList.add('show'); typeLetter(); }, 900);
+});
+function typeLetter() {
+  const full = CONFIG.letter + '\n\n' + CONFIG.from; let i = 0; typing = true;
+  const caret = '<span class="caret"></span>';
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  (function step() {
+    if (typedDone) return;
+    i += 1; lt.innerHTML = esc(full.slice(0, i)) + caret;
+    const box = $('#letter'); box.scrollTop = box.scrollHeight;
+    if (i >= full.length) { lt.textContent = full; typedDone = true; unlock(6, 'Ye sab dil se likha hai 💗'); return; }
+    const ch = full[i - 1];
+    typeT = setTimeout(step, ch === '\n' ? 260 : /[.,!?]/.test(ch) ? 180 : 32);
+  })();
+  $('#hint6').textContent = 'Jaldi padhna hai? Khat pe tap karo';
+}
+$('#letter').addEventListener('click', () => { if (!typedDone) finishLetter(); });
+
+/* ---------- 7: coupons ---------- */
+let scratched = 0;
+CONFIG.coupons.forEach(cp => {
+  const el = document.createElement('div'); el.className = 'coupon';
+  el.innerHTML = `<div class="ic">${cp.icon}</div><div><b>${cp.title}</b><span>${cp.note}</span></div><canvas></canvas>`;
+  $('#coupons').appendChild(el);
+});
+const couponHint = () => { const left = CONFIG.coupons.length - scratched; $('#hint7').textContent = left ? `✨ ${left} coupon baaki` : ''; };
+couponHint();
+enterHooks[7] = () => {
+  document.querySelectorAll('.coupon canvas').forEach((cv, i) => makeScratch(cv, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#f4bfd2'); g.addColorStop(1, '#d6c7f2');
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(255,255,255,.7)';
+    for (let k = 0; k < 18; k++) { c.beginPath(); c.arc(Math.random() * w, Math.random() * h, 1.5, 0, 7); c.fill(); }
+    c.fillStyle = '#8f3358'; c.font = '600 16px Fredoka, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('Scratch karo ✨  coupon #' + (i + 1), w / 2, h / 2);
+  }, { brush: 18, threshold: .5, onDone: () => { scratched++; couponHint(); if (scratched === CONFIG.coupons.length) unlock(7, 'Saare coupons tumhare, kabhi bhi use karo 🎟️'); } }));
+};
+
+/* ---------- 8: bouquet ---------- */
+function flowerSvg(kind, col, mid) {
+  if (kind === 'tulip') return `<g><path d="M-14 -4 C-16 -22 -6 -26 0 -18 C6 -26 16 -22 14 -4 C12 10 -12 10 -14 -4Z" fill="${col}"/>
+      <path d="M0 -18 C-5 -8 -4 4 0 8 C4 4 5 -8 0 -18Z" fill="${mid}" opacity=".55"/></g>`;
+  if (kind === 'rose') return `<g><circle r="16" fill="${col}"/><path d="M-9 -2 C-9 -12 9 -12 9 -2 C9 6 -4 8 -4 0 C-4 -5 4 -5 3 0" fill="none" stroke="${mid}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M-14 6 C-8 14 8 14 14 6" fill="none" stroke="${mid}" stroke-width="2.4" stroke-linecap="round"/></g>`;
+  let petals = '';
+  const n = kind === 'daisy' ? 10 : 6, r = kind === 'daisy' ? 12 : 10, pr = kind === 'daisy' ? 5 : 8;
+  for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; petals += `<ellipse cx="${Math.cos(a) * r}" cy="${Math.sin(a) * r}" rx="${pr}" ry="${pr * (kind === 'daisy' ? 1.9 : 1.2)}" transform="rotate(${a * 180 / Math.PI + 90} ${Math.cos(a) * r} ${Math.sin(a) * r})" fill="${col}"/>`; }
+  return `<g>${petals}<circle r="${kind === 'daisy' ? 6 : 7}" fill="${mid}"/></g>`;
+}
+const FLOWERS = [
+  { kind: 'rose',  col: '#ff6f91', mid: '#d94470', x: 66,  top: 20, rot: -16 },
+  { kind: 'daisy', col: '#ffffff', mid: '#ffcf4d', x: 98,  top: 0,  rot: -6 },
+  { kind: 'tulip', col: '#b79cff', mid: '#fff',    x: 130, top: -10, rot: 2 },
+  { kind: 'puff',  col: '#ffb38a', mid: '#ff7aa2', x: 162, top: 2,  rot: 10 },
+  { kind: 'rose',  col: '#ff9ecb', mid: '#e86aa6', x: 194, top: 22, rot: 18 },
+];
+let bqCount = 0;
+$('#bqName').textContent = 'for ' + CONFIG.name;
+$('#bqcard').textContent = CONFIG.bouquetNote;
+const bqHint = () => { const l = FLOWERS.length - bqCount; $('#hint8').textContent = l ? `🌸 ${l} phool baaki` : ''; };
+bqHint();
+FLOWERS.forEach((fl, i) => {
+  const slot = document.createElement('div'); slot.className = 'slot';
+  slot.style.left = (fl.x - 32) + 'px'; slot.style.top = fl.top + 'px'; slot.style.transform = `rotate(${fl.rot}deg)`;
+  slot.innerHTML = `<svg viewBox="0 0 64 170"><path class="stem" d="M32 30 C${30 + (i % 2 ? 4 : -4)} 80 32 120 32 170" stroke="#6fbf73" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path class="leaf" d="M32 95 C20 86 12 90 8 96 C16 100 26 100 32 95Z" fill="#8fd694" stroke="#6fbf73" stroke-width="1.5"/>
+    <g transform="translate(32 30)"><g class="head">${flowerSvg(fl.kind, fl.col, fl.mid)}</g></g></svg>`;
+  $('#bq').appendChild(slot);
+
+  const b = document.createElement('button'); b.setAttribute('aria-label', 'phool');
+  b.innerHTML = `<svg viewBox="-24 -24 48 48">${flowerSvg(fl.kind, fl.col, fl.mid)}</svg>`;
+  b.addEventListener('click', () => {
+    b.classList.add('used'); slot.classList.add('in'); bqCount++; bqHint();
+    setTimeout(() => {
+      for (let k = 0; k < 5; k++) {
+        const sp = document.createElement('div'); sp.className = 'sparkle'; sp.textContent = '✨';
+        sp.style.left = (fl.x - 9) + 'px'; sp.style.top = (fl.top + 20) + 'px';
+        sp.style.setProperty('--x', (Math.random() * 60 - 30) + 'px'); sp.style.setProperty('--y', (Math.random() * -50 - 10) + 'px');
+        $('#bq').appendChild(sp); setTimeout(() => sp.remove(), 1000);
+      }
+    }, 600);
+    if (bqCount === FLOWERS.length) setTimeout(() => {
+      $('#tray').classList.add('empty'); $('#bq').classList.add('done'); unlock(8, 'Tumhare jaisa hi pyaara bouquet 💐'); }, 900);
+  });
+  $('#tray').appendChild(b);
+});
+
+/* ---------- 9: final ---------- */
+const no = $('#no'), yes = $('#yes'), choices = $('#choices');
+let noCount = 0;
+function runAway(e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  noCount++;
+  no.textContent = CONFIG.noTexts[Math.min(noCount, CONFIG.noTexts.length - 1)];
+  const cw = choices.clientWidth, ch = choices.clientHeight, bw = no.offsetWidth, bh = no.offsetHeight;
+  const yr = { l: yes.offsetLeft, t: yes.offsetTop, r: yes.offsetLeft + yes.offsetWidth, b: yes.offsetTop + yes.offsetHeight };
+  let x, y, tries = 0;
+  do {
+    x = Math.random() * Math.max(0, cw - bw); y = Math.random() * Math.max(0, ch - bh);
+    tries++;
+  } while (tries < 30 && x < yr.r + 10 && x + bw > yr.l - 10 && y < yr.b + 10 && y + bh > yr.t - 10);
+  no.style.right = 'auto'; no.style.left = x + 'px'; no.style.top = y + 'px';
+  yes.style.transform = `scale(${Math.min(1 + noCount * .07, 1.45)})`;
+}
+no.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') runAway(); });
+no.addEventListener('pointerdown', runAway);
+no.addEventListener('click', runAway);
+
+yes.addEventListener('click', () => {
+  $('#ask').style.display = 'none';
+  $('#yay').classList.add('show');
+  cur = TOTAL; renderProgress();
+  setMood(1); rainLevel = 0;
+  $('#rainbow').classList.add('show');
+  hearts(45);
+  let k = 0; const iv = setInterval(() => { hearts(14); if (++k > 8) clearInterval(iv); }, 900);
+});
+function hearts(n) {
+  const em = ['💗', '💕', '💖', '🌸', '✨', '❤️'];
+  for (let i = 0; i < n; i++) {
+    const h = document.createElement('div'); h.className = 'fallheart';
+    h.textContent = em[i % em.length];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = 16 + Math.random() * 22 + 'px';
+    h.style.animationDuration = 3 + Math.random() * 3.5 + 's';
+    h.style.animationDelay = Math.random() * 1.2 + 's';
+    document.body.appendChild(h); setTimeout(() => h.remove(), 8000);
+  }
+}
+
+/* ---------- music ---------- */
+/* Agar music/song.mp3 mila to wo bajega, warna ye apni banayi hui soft music-box dhun */
+const bgm = $('#bgm'), mb = $('#musicBtn');
+bgm.volume = .55;
+let useSynth = false, playing = false, started = false;
+
+const MusicBox = (() => {
+  let ctx, master, timer, nextT = 0, step = 0;
+  const BPM = 84, EIGHTH = 60 / BPM / 2;
+  const f = n => 440 * Math.pow(2, (n - 69) / 12);
+  // chords: C, Am, F, G (MIDI notes) — arpeggio + gentle melody, original
+  const chords = [[48, 55, 64, 67, 72], [45, 52, 60, 64, 69], [41, 48, 57, 60, 65], [43, 50, 59, 62, 67]];
+  const arp = [0, 2, 1, 3, 2, 4, 3, 2];
+  const melody = [76, null, 79, 77, 76, null, 74, 72,   72, null, 76, 74, 72, null, 69, null,
+                  69, null, 72, 74, 76, null, 77, 76,   74, null, 71, 72, 74, null, null, null];
+  function bell(note, t, vol, len) {
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o2.type = 'sine';
+    o.frequency.value = f(note); o2.frequency.value = f(note) * 2.01;
+    const g2 = ctx.createGain(); g2.gain.value = .18;
+    o.connect(g); o2.connect(g2).connect(g); g.connect(master);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + .012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.start(t); o2.start(t); o.stop(t + len + .05); o2.stop(t + len + .05);
+  }
+  function schedule() {
+    while (nextT < ctx.currentTime + .25) {
+      const bar = Math.floor(step / 8) % 4, i = step % 8;
+      const ch = chords[bar];
+      bell(ch[arp[i]], nextT, i === 0 ? .16 : .10, 1.6);
+      if (i === 0) bell(ch[0] - 12, nextT, .12, 2.6);
+      const m = melody[step % 32];
+      if (m) bell(m, nextT, .13, 2.0);
+      nextT += EIGHTH; step++;
+    }
+  }
+  function init() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain(); master.gain.value = .5;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
+      master.connect(lp).connect(ctx.destination);
+    }
+  }
+  return {
+    warm() { init(); return ctx.resume(); },
+    state() { return ctx ? ctx.state : 'none'; },  // gesture ke andar unlock (Safari/iPhone ke liye)
+    start() {
+      if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        master = ctx.createGain(); master.gain.value = .5;
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
+        master.connect(lp).connect(ctx.destination);
+      }
+      ctx.resume(); nextT = ctx.currentTime + .1;
+      clearInterval(timer); timer = setInterval(schedule, 60); schedule();
+    },
+    stop() { clearInterval(timer); if (ctx) ctx.suspend(); }
+  };
+})();
+
+function setMusicUI() { mb.classList.toggle('on', playing); mb.textContent = playing ? '🎵' : '🔇'; }
+function playMusic() {
+  started = true;
+  MusicBox.warm();
+  if (useSynth) { MusicBox.start(); playing = true; setMusicUI(); return; }
+  bgm.play().then(() => { playing = true; setMusicUI(); })
+    .catch(() => { useSynth = true; MusicBox.start(); playing = true; setMusicUI(); });
+}
+function stopMusic() { if (useSynth) MusicBox.stop(); else bgm.pause(); playing = false; setMusicUI(); }
+bgm.addEventListener('error', () => { if (!useSynth) { useSynth = true; if (playing) { MusicBox.start(); } } });
+mb.addEventListener('click', e => { e.stopPropagation(); playing ? stopMusic() : playMusic(); });
+document.addEventListener('pointerdown', e => {
+  if (started || mb.contains(e.target)) return;
+  playMusic();
+}, { capture: true });
+setMusicUI();
+
+// Page khulte hi music chalane ki koshish (agar browser allow kare)
+(function tryAutoplay() {
+  const viaSynth = () => {
+    try { MusicBox.warm(); } catch (e) { return; }
+    setTimeout(() => {
+      if (!started && MusicBox.state() === 'running') { useSynth = true; started = true; MusicBox.start(); playing = true; setMusicUI(); }
+    }, 150);
+  };
+  bgm.play().then(() => { started = true; playing = true; setMusicUI(); })
+    .catch(err => { if (err && err.name === 'NotAllowedError') { /* browser ne roka — intro tap pe chalega */ } else { useSynth = true; viaSynth(); } });
+})();
+
+// Intro screen: tap karte hi music + website shuru
+$('#introTitle').textContent = CONFIG.name + ', tumhare liye kuch hai…';
+$('#introBtn').addEventListener('click', () => {
+  if (!playing) playMusic();
+  $('#intro').classList.add('hide');
+});
+
+/* ---------- start ---------- */
+const startAt = Math.max(0, Math.min(TOTAL - 1, parseInt(new URLSearchParams(location.search).get('step')) || 0));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => go(startAt)); else go(startAt);
+setTimeout(() => { if (!scenes[startAt].classList.contains('active')) go(startAt); }, 1500);
+</script>
+</body>
+</html>
